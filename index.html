@@ -629,7 +629,9 @@
 <body>
 
 <!-- AUDIO: Web Audio API -->
-
+<audio id="bgMusic" loop>
+	<source src="AUDIO-2026-06-05-14-39-58.mp3" type="audio/mpeg">
+</audio>
 <!-- MUSIC MODAL -->
 <div id="music-modal">
   <div class="modal-box">
@@ -805,69 +807,13 @@ document.getElementById('hero-bg').style.backgroundImage = `url(data:image/jpeg;
 // ── AUDIO (Web Audio API - works on all mobile) ──
 let audioCtx = null;
 let musicOn = false;
-let melodyInterval = null;
-let masterGain = null;
-
-// Sa Re Ga Ma Pa - pentatonic-ish romantic notes (Hz)
-const melody = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 349.23, 329.63,
-                293.66, 261.63, 293.66, 349.23, 392.00, 440.00, 493.88, 440.00,
-                392.00, 349.23, 329.63, 293.66, 261.63, 220.00, 246.94, 261.63];
-let noteIndex = 0;
-
-function playNote(freq, duration, time) {
-  if (!audioCtx || !masterGain) return;
-  var osc = audioCtx.createOscillator();
-  var gain = audioCtx.createGain();
-  var osc2 = audioCtx.createOscillator(); // soft harmonic
-  var gain2 = audioCtx.createGain();
-
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq, time);
-  osc2.type = 'sine';
-  osc2.frequency.setValueAtTime(freq * 2, time); // octave above, quiet
-
-  gain.gain.setValueAtTime(0, time);
-  gain.gain.linearRampToValueAtTime(0.18, time + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.9);
-
-  gain2.gain.setValueAtTime(0, time);
-  gain2.gain.linearRampToValueAtTime(0.04, time + 0.04);
-  gain2.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.7);
-
-  osc.connect(gain); gain.connect(masterGain);
-  osc2.connect(gain2); gain2.connect(masterGain);
-
-  osc.start(time); osc.stop(time + duration);
-  osc2.start(time); osc2.stop(time + duration);
-}
-
-function startMelody() {
-  if (!audioCtx) return;
-  var noteDur = 0.55;
-  var now = audioCtx.currentTime;
-  for (var i = 0; i < 4; i++) {
-    var freq = melody[(noteIndex + i) % melody.length];
-    playNote(freq, noteDur, now + i * noteDur);
-  }
-  noteIndex = (noteIndex + 4) % melody.length;
-  melodyInterval = setTimeout(startMelody, 4 * noteDur * 1000 - 50);
-}
-
-function stopMelody() {
-  if (melodyInterval) { clearTimeout(melodyInterval); melodyInterval = null; }
-  if (masterGain) { masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5); }
-}
 
 function startMusic() {
   try {
     document.getElementById('music-modal').style.display = 'none';
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.7, audioCtx.currentTime);
-    masterGain.connect(audioCtx.destination);
+	const audio = document.getElementById('bgMusic');
+	audio.play();
     musicOn = true;
-    noteIndex = 0;
-    startMelody();
     var btn = document.getElementById('music-toggle');
     if (btn) btn.textContent = '🔊';
   } catch(e) {
@@ -881,24 +827,17 @@ function closeModal() {
 
 function toggleMusic() {
   try {
+  const audio = document.getElementById('bgMusic');
     if (musicOn) {
-      stopMelody();
-      musicOn = false;
+	audio.pause();
+	musicOn = false;
       var btn = document.getElementById('music-toggle');
       if (btn) btn.textContent = '🔇';
     } else {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.7, audioCtx.currentTime);
-        masterGain.connect(audioCtx.destination);
-      } else {
-        masterGain.gain.setValueAtTime(0.7, audioCtx.currentTime);
-      }
-      musicOn = true;
-      startMelody();
-      var btn = document.getElementById('music-toggle');
-      if (btn) btn.textContent = '🔊';
+      audio.play();
+	  musicOn = true;
+	  var btn = document.getElementById('music-toggle');
+      if (btn) btn.textContent = '🔊';      
     }
   } catch(e) {}
 }
